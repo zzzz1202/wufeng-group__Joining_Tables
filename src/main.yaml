@@ -1,9 +1,10 @@
 $schema: Dialog
-# 2023/01/18提交
-# 已知问题：SQLite 不支持 IF() 函数，支持 IIF() 函数（二者语法同）。稿件保留 IF()。
+# 2023/02/03提交
+# 新增：【图片】查找逻辑链接：https://res.pandateacher.com/RW79CV8R1675418659090.png
+
+
 # 已解决问题：保留下划线，使用 \ 转义，即 \_
 # 沙盒快捷键：注释：ctrl+？ 运行：ctrl+Enter
-# 结构图做了一次小迭代，主要修改几个命名：train_no中文改为车次（参考12306铁路网）；train_schedule改为列车排班表，train_schedule_id改为班次ID，统一“业务逻辑”以便于沟通。
 
 # 结构图链接：https://res.pandateacher.com/TTGBOBBQ1674022447023.0
 # 数据集链接：https://res.pandateacher.com/LE127UR11673605355134.sqlite3
@@ -71,8 +72,7 @@ $schema: Dialog
         谁: 吴枫  #人物一定要对应上方人物列表中的人物
         说: 
         - 接下来先学习 **JOIN** 语法。
-        - "**JOIN** 语法很简单，即： **JOIN [table\_name] ON [condition]**"
-        - 其中 **[table\_name]** 是表名，**[condition]** 是联结的条件。
+        - "**JOIN** 语法很简单，即： **JOIN [表名] ON [条件]** 。"
         - 下面举个例子来辅助理解一下。
 
     - SQL沙盒:
@@ -81,7 +81,7 @@ $schema: Dialog
     
         代码片段:  |
           -- 业务需求：取各路线的名称及其经过的所有车站的名称，并按先后到达的顺序排列
-          SELECT l.line_name "路线名",s.station_name "车站名"
+          SELECT l.line_name "路线名",s.station_name "站点名"
           FROM lines l
           JOIN station_line_relation slr ON slr.line_id=l.line_id
           JOIN stations s ON s.station_id=slr.station_id
@@ -89,22 +89,31 @@ $schema: Dialog
         默认选中表名: lines 
 
     - 发言:
-        谁: 吴枫  #人物一定要对应上方人物列表中的人物
+        谁: 吴枫 
         说: 
         - 会不会觉得挺复杂的？
         - 其实并不难，跟着我的思路走，一起来看看~
-        - 首先我们找找看这个数据存放在哪些表里，检索数据结构图，可以发现，路线的名称在 **lines** 表中，而车站的名称在 **stations** 中。
-        - 这两个表怎么关联起来呢？这就要用到 **station\_line\_relation** 表了，它记录着路线ID和车站ID的对应关系。
-        - 至于 **ON** 条件，指定关联的外键即可，相对应的外键关系参考数据结构图。
-        - 可能你会有一个疑问 **l**、**slr**、**s** 都是什么，怎么相关的字段都有这个标识？
+
+    - 图片:
+        地址: https://res.pandateacher.com/RW79CV8R1675418659090.png
+  
+    - 发言:
+        谁: 吴枫  
+        说:
+        - 首先我们先<strong><font color="6633FF">找出这个数据存放在哪些表单</strong></font>。检索数据结构图，可以发现，路线的名称在 **lines** 表中，而站点名称在 **stations** 中。
+        - 数据找到了，那<strong><font color="6633FF">怎么把这两个表关联起来</strong></font>呢？再查找表单，可以发现需要通过 **station\_line\_relation** 表，它记录着 路线 ID 和 站点 ID 的对应关系。
+        - 至于 **ON** 条件，指定关联的外键即可（参考数据结构图的连线）。
+
+        - 可能你会有一个疑问 **l**、**slr**、**s** 都是什么，怎么字段都有这些标识？
         - 这三个是表的别名，完整的写法需要加上 **AS**，即 **lines AS l**，不过习惯上会把 **AS** 省略。
-        - 字段带上表名，可以方便使用者定位字段的来源，当联结的所有表有重复字段时，一定要带上表名，避免出现混乱；没有重复的字段，理论上可以不用带别名，但是建议你加上，这对你后续维护代码会有很大的帮助，这是一种编写的好习惯，建议大家不要偷懒！
+        - 字段带上表名，可以方便使用者定位字段的来源，特别是当联结的所有表有重复字段时，一定要带上表名，避免出现混乱。
+        - 当没有重复的字段，理论上可以不用带别名，但是建议你加上，这对你后续维护代码会有很大的帮助，这是一种好的编写习惯，不要偷懒哦！
         - 三个表关联起来之后，再进行排序。排序有一个注意点，如果你愿意可以试试去掉上面 **ORDER BY** 子句后面的 **l.line\_name,** 然后再运行，查看是什么结果。
-        - 由于有多条路线，车站的排序都是从 1 开始，所以只对对 **slr.rank\_no** 进行排序，会出现 **line\_name** 不连续的想象，所以为了保证相同的 **line\_name** 连续，需要先对其进行排序。
+        - 由于有多条路线，车站的排序都是从 1 开始，所以只对 **slr.rank\_no** 进行排序，会出现 **line\_name** 不连续的想象，所以为了保证相同的 **line\_name** 连续，需要先对其进行排序。
         - 最后再指定需要的字段进行返回。
         - |
-          所以最终的**数据逻辑**就是分别把2组表单 **lines** 和 **station\_line\_relation** 通过 **line\_id** 联结（JOIN）起来，**station\_line\_relation** 和 **stations** 通过 **station\_id** 联结（JOIN）起来，
-          并通过 **lines.line\_name** 和 **station\_line\_relation.rank\_no** 进行排序，最终返回 **路线名** 和 **车站名**。
+          所以最终的**数据逻辑**就是分别把 2 组表单 **lines** 和 **station\_line\_relation** 通过 **line\_id** 联结（JOIN）起来，**station\_line\_relation** 和 **stations** 通过 **station\_id** 联结（JOIN）起来，
+          并通过 **lines.line\_name** 和 **station\_line\_relation.rank\_no** 进行排序，最终返回 **路线名** 和 **站点名**。
         
         - 当然，如果你反过来关联表单，即用 **stations** 表联结 **station\_line\_relation** 表，再联结 **lines**，或者对 **l.line\_name** 表单排序时使用 **DESC** 都没有问题。
         - 前者是因为 **JOIN** 是取交集，表单的位置可机动调整，只要最终能将三个表通过外键联结起来即可；
@@ -132,7 +141,12 @@ $schema: Dialog
               提示4：使用 **COUNT()** 函数；
               提示5：使用 **HAVING** 子句。
               
-              参考：SELECT l.line\_name "路线名",count(slr.station\_id) "车站数" FROM lines l JOIN station\_line\_relation slr ON slr.line\_id=l.line\_id GROUP BY l.line\_name HAVING 车站数>5;
+              参考：
+                SELECT l.line\_name "路线名",count(slr.station\_id) "车站数" 
+                FROM lines l 
+                JOIN station\_line\_relation slr ON slr.line\_id=l.line\_id 
+                GROUP BY l.line\_name 
+                HAVING 车站数>5;
     - SQL沙盒:
         类型: sqlite
         数据: https://res.pandateacher.com/LE127UR11673605355134.sqlite3
@@ -157,7 +171,11 @@ $schema: Dialog
               提示2：使用 **JOIN** 子句；
               提示3：使用 **WHERE** 子句。
               
-              参考：SELECT u.user\_name "旅客名" FROM user\_orders uo JOIN users u ON u.user\_id=uo.user\_id WHERE uo.active=0;
+              参考：
+                SELECT u.user\_name "旅客名" 
+                FROM user\_orders uo 
+                JOIN users u ON u.user\_id=uo.user\_id 
+                WHERE uo.active=0;
 
     - SQL沙盒:
         类型: sqlite
@@ -170,7 +188,7 @@ $schema: Dialog
     - 发言:
         谁: 吴枫  
         说:
-        - 👏👏👏恭喜你完成了 **JOIN** 单列聚合的知识点学习！
+        - 👏👏👏恭喜你完成了 **JOIN** 的知识点学习！
         - 如果对于 **JOIN** 还掌握不牢固，可以再回头多练练，掌握牢固了再继续哦！
 
           
@@ -210,8 +228,8 @@ $schema: Dialog
           RIGHT JOIN t1 ON ……
           LEFT  JOIN t5 ON ……
           ```
-        - 有没有感受到满满的“恶意”😃😃😃？
-        - 二者混合使用的逻辑，可能有时候作者都会给坑了！
+        - 有没有感受到混合使用满满的“恶意” 😃😃😃？
+        - 二者混合使用的逻辑，有时候可能连作者都会给坑了！
 
         - 所以后面的教学中，都使用 **LEFT JOIN** 进行，如果你需要尝试使用 **RIGHT JOIN**，自行调换表位置即可。
         - 讲完 **LEFT JOIN** 和 **RIGHT JOIN** 二者的差异后，再来看看 **LEFT JOIN** 和 **JOIN** 的差异。
@@ -234,8 +252,8 @@ $schema: Dialog
         谁: 吴枫  
         说:
         - 从返回结果可以看到有一条路线没有排班。
-        - 具体怎么从业务需求到数据需求呢？
-        - 目标数据是未排班的数据，我们的表单里只有排班的数据，并没有未排班的数据，怎么办呢？
+        - 怎么从业务需求到数据需求呢？这里有一个反向思考的过程。
+        - 我们的目标数据是未排班的数据，而我们的表单里只有排班的数据，并没有未排班的数据，怎么办？
         - 这就是 **LEFT JOIN** 的一个常用场景，**通过关联已有的数据，再筛选出没有的数据**。
 
         - 接下来还是沿用 **JOIN** 中介绍的逻辑，先查数据表结构，这里涉及到路线和排班，所以需要从这两个表入手，查找相关的关系：路线表和排班表的联结需要通过 **line\_train\_relation** 表。
@@ -347,7 +365,7 @@ $schema: Dialog
         - 另外，前面介绍过了，**LEFT JOIN** 和 **RIGHT JOIN** 之间可以互换，所以也可以直接使用 **LEFT JOIN** 实现。
         - 是不是被绕晕了？
         - |
-          上面说到的 **加上** 其实是一个新的语法：**UNION** 和 **UNION ALL**。
+          上面说到的 <strong><font color="6633FF">加上</strong></font> 其实是一个新的语法：**UNION ALL**。
           该语法是下一小节的重点，这里先挖个坑，等下一小节学完，再来填坑。
         - 如果你暂时没有理解，也没有关系，后面举例子说明你就明白了。
 
