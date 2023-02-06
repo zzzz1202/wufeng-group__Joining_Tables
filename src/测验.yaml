@@ -1,0 +1,167 @@
+$schema: Dialog
+对话:
+  标题: 小测试
+  人物列表:
+    - 姓名: 吴枫  #第一个人物昵称
+      地址: https://res.pandateacher.com/QKNAE4A61668520897794.jpg
+                #图片可以通过上方工具栏的图片功能上传
+  内容:
+    - 问卷:
+        标题: 1. 以下说法正确的是____？
+        类型: 多选
+        计分: 开始
+        计分板: true
+        选项:
+          - 标记: A
+            内容: JOIN 取两个表单的交集，LEFT JOIN 取左表交集，RIGHT JOIN 取右表交集，FULL JOIN 取并集。
+            分数: 5
+          - 标记: B
+            内容: RIGHT JOIN 可以通过更换表单位置，使用 LEFT JOIN 替换。
+            分数: 5
+          - 标记: C
+            内容: JOIN 可以通过 LEFT JOIN 加上 WHERE 条件进行替换。
+            分数: 5
+          - 标记: D
+            内容: FULL JOIN 可以通过 LEFT JOIN 进行替换。
+            分数: 5
+            
+        答案: 
+          - A
+          - B
+          - C
+          - D
+        分数: 20
+        解析: |
+          本题考察 JOIN、LEFT JOIN、RIGHT JOIN、FULL JOIN 知识点的掌握。
+          四个选项都正确。选项 A、B、D 在知识点介绍时均有提及，不再赘述。选项 C，两个表取交集，可以使用左交集加上条件右表不为空替换使用。例子参考：
+          -- JOIN 语句：
+          SELECT l.line_name "路线名"
+          FROM lines l
+          JOIN line_train_relation ltr ON ltr.line_id=l.line_id
+          WHERE l.line_id>5
+          -- LEFT JOIN 语句：
+          SELECT l.line_name "路线名"
+          FROM lines l
+          LEFT JOIN line_train_relation ltr ON ltr.line_id=l.line_id
+          WHERE l.line_id>5
+          and ltr.line_id IS NOT NULL
+
+    - 问卷:
+        标题: 2. 现在有一个需求，要了解没有有效车票记录的旅客名字，如果该需求指派给你执行，你会怎么写 SQL？
+        类型: 单选
+        # 计分: 开始
+        计分板: true
+        选项:
+          - 标记: A
+            内容: SELECT u.user_name "旅客名" FROM users u LEFT JOIN user_orders uo on uo.user_id=u.user_id WHERE uo.user_id IS NULL AND uo.active=1;
+          - 标记: B
+            内容: SELECT u.user_name "旅客名" FROM users u LEFT JOIN user_orders uo on uo.user_id=u.user_id AND uo.active=1 WHERE uo.user_id IS NULL;
+            分数: 20
+          - 标记: C
+            内容: SELECT u.user_name "旅客名" FROM users u JOIN user_orders uo on uo.user_id=u.user_id WHERE uo.user_id IS NULL AND uo.active=1;
+          - 标记: D
+            内容: SELECT u.user_name "旅客名" FROM users u JOIN user_orders uo on uo.user_id=u.user_id AND uo.active=1 WHERE uo.user_id IS NULL;
+        答案: [B]
+        分数: 20
+        解析: |
+          本题考察 多条件的 LEFT JOIN 知识点。
+          由于表单数据存放的是有车票的数据，所以要取没有有效车票的记录，可以反向取，先取有有效车票的记录，然后再通过筛选反向取没有部分。
+          要取有有效车票的记录，我们需要使用到 user_orders 表，并限制 active=1；而旅客名字则需要使用 users 表。
+          我们可以选择 LEFT JOIN 来关联相关的表单，users 为左表，user_orders 为右表。
+          当 LEFT JOIN 中有多个条件需要限制时，需要通过 AND 关联，逻辑和 WHERE 类似，不过作用范围不同，AND 只作用于右表，而 WHERE 作用于联结后的表单。
+          所以选项 A、C 错误，uo.active=1 只能作用于右表；选项 D 也错误，需要使用 LEFT JOIN 进行反向取没有有效票的旅客，而不是取交集（有有效票的旅客）。
+
+          
+    - 问卷:
+        标题: 3. 你接到了一个新需求：取排班表中没有一等座的列车车次，你会选择以下哪个 SQL ？
+
+        类型: 单选
+        计分板: true
+        选项:
+          - 标记: A
+            内容: SELECT t.train_no "车次" FROM trains t JOIN train_schedule ts ON ts.train_id=t.train_id JOIN train_price tp ON tp.train_schedule_id=ts.id AND tp.seat_class=1 WHERE tp.train_schedule_id IS NULL;
+          - 标记: B
+            内容: SELECT t.train_no "车次" FROM trains t JOIN train_schedule ts ON ts.train_id=t.train_id JOIN train_price tp ON tp.train_schedule_id=ts.id WHERE tp.train_schedule_id IS NULL AND tp.seat_class=1;
+          - 标记: C
+            内容: SELECT t.train_no "车次" FROM trains t JOIN train_schedule ts ON ts.train_id=t.train_id LEFT JOIN train_price tp ON tp.train_schedule_id=ts.id AND tp.seat_class=1 WHERE tp.train_schedule_id IS NULL;
+            分数: 20
+          - 标记: D
+            内容: SELECT t.train_no "车次" FROM trains t JOIN train_schedule ts ON ts.train_id=t.train_id LEFT JOIN train_price tp ON tp.train_schedule_id=ts.id WHERE tp.train_schedule_id IS NULL AND tp.seat_class=1;
+        答案: [C]
+        分数: 30
+        解析: |
+          本题考察 多条件的 LEFT JOIN 知识点。
+          本题逻辑同上一题，只是表单换了而已。
+          取数逻辑也是使用 LEFT JOIN 进行反向取值，先关联有一等座的列车，再通过 WHERE 筛选出没有一等座的列车。故选项 C 正确
+
+    - 问卷:
+        标题: 4. 你需要了解有效订单大于2的旅客名字，你会使用以下哪个 SQL ？
+        类型: 多选
+        计分板: true
+        选项:
+          - 标记: A
+            内容: SELECT u.user_name "旅客名字" FROM users u JOIN user_orders uo on uo.user_id=u.user_id WHERE uo.active=1 GROUP BY u.user_id HAVING COUNT(*)>2;
+            分数: 10
+          - 标记: B
+            内容: SELECT u.user_name "旅客名字" FROM users u JOIN user_orders uo on uo.user_id=u.user_id WHERE uo.active=1 GROUP BY u.user_name HAVING COUNT(*)>2;
+          - 标记: C
+            内容: SELECT u.user_name "旅客名字" FROM users u JOIN user_orders uo on uo.user_id=u.user_id AND uo.active=1 GROUP BY u.user_name HAVING COUNT(*)>2;
+          - 标记: D
+            内容: SELECT u.user_name "旅客名字" FROM users u JOIN user_orders uo on uo.user_id=u.user_id AND uo.active=1 GROUP BY u.user_id HAVING COUNT(*)>2;
+            分数: 10
+        答案: 
+          - A
+          - D
+        分数: 20
+        解析: |
+          本题考察 JOIN、GROUP BY、HAVING 等知识点的运用。
+          取有效订单，需要使用 user_orders，且限制 active=1，取旅客名字则需要使用 users 表，这两个表联结之后，再通过对关键字段分组聚合，筛选有效的大于 2 即可。
+          当 JOIN 有多条件需要关联的时候，需要时使用 AND 进行关联。
+          前面第2题介绍了 AND 是作用于右表，由于 JOIN 是取交集，所以此时 AND 所作用的范围和 WHERE 是相同的，也就是说二者可以互换，取得的结果一致。
+          在这一层的考虑上，四个选项都没有错误。
+          剩下就是分组的字段，为什么只能使用 user_id ，而不能使用 user_name 呢？
+          因为 user_id 是唯一值，而 user_name 不一定是唯一值，只是我这里提供的表单刚好都是唯一值，如果是企业实战，重复值是常见的。
+          其实这也不难理解，全国范围内，有人同名很正常。
+          故正确的选项是 A、D。
+
+
+
+    - 问卷:
+        标题: 5. 如果要取每一个路线的名称及总时长，以下代码正确的是____？
+        类型: 多选
+        # 计分: 开始
+        计分: 结束
+        计分板: true
+        选项:
+          - 标记: A
+            内容: SELECT l.line_name,SUM(slr.time_interval+slr.stay_time)/60 "总时长" FROM lines l JOIN station_line_relation slr ON slr.line_id=l.line_id GROUP BY l.line_id;
+            分数: 5
+          - 标记: B
+            内容: SELECT l.line_name,SUM(slr.time_interval+slr.stay_time) "总时长" FROM lines l JOIN station_line_relation slr ON slr.line_id=l.line_id GROUP BY l.line_id;
+            分数: 5
+          - 标记: C
+            内容: SELECT l.line_name,SUM(slr.time_interval+slr.stay_time)/60 "总时长" FROM lines l LEFT JOIN station_line_relation slr ON slr.line_id=l.line_id GROUP BY l.line_id;
+            分数: 5
+          - 标记: D
+            内容: SELECT l.line_name,SUM(slr.time_interval+slr.stay_time) "总时长" FROM lines l LEFT JOIN station_line_relation slr ON slr.line_id=l.line_id GROUP BY l.line_id;
+            分数: 5
+            
+        答案: #[A]
+          - A
+          - B
+          - C
+          - D
+        分数: 20
+        解析: |
+          本题考察 JOIN、LEFT JOIN、SUM()、GROUP BY 的使用。
+          路线名称存放在 lines 表，总时长数据存放在 station_line_relation 表，二表联结，再根据路线 ID 便可获取总时长。
+          四个选项有两个地方不同，一个是聚合函数，另外一个是联结词的使用。聚合函数由于没有严格要求返回的单位，这个没有绝对的对错，所以二者均可；
+          至于联结词到底使用哪个的问题，我给的结论是都可以，其实这个还需要结合具体的场景来看，举两个例子，如果是要给旅客查看，那总时长为 NULL 是不被允许的，需要把它当做异常值剔除；如果是在检验表单数据的准确性，那就需要保留，这或许是某个 BUG 导致了出现脏数据，所以需要保留，甚至提需求优化。
+          希望你不要太在意这个答案的对错，而在于我上面所讲的数据处理的思考。
+          
+
+    - 发言:
+        谁: 吴枫
+        说:
+        - 怎么样？是不是又收获满满🥠🥠？
+        # - 怎么样？得满分💯了吗？
